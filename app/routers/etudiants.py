@@ -40,7 +40,7 @@ router = APIRouter()
 # ÉTUDIANTS
 # ====================
 
-@router.get("/", response_model=List[schemas.EtudiantOut])
+@router.get("/", response_model=List[schemas.EtudiantResponse])
 def lire_etudiants(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     return crud.get_etudiants(db, skip=skip, limit=limit)
 
@@ -51,11 +51,11 @@ def lire_un_etudiant(etudiant_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Étudiant non trouvé")
     return db_etudiant
 
-@router.post("/", response_model=schemas.EtudiantOut)
+@router.post("/", response_model=schemas.EtudiantResponse)
 def creer_etudiant(etudiant: schemas.EtudiantCreate, db: Session = Depends(get_db)):
     return crud.create_etudiant(db=db, etudiant=etudiant)
 
-@router.put("/{etudiant_id}", response_model=schemas.EtudiantOut)
+@router.put("/{etudiant_id}", response_model=schemas.EtudiantResponse)
 def modifier_etudiant(etudiant_id: int, etudiant: schemas.EtudiantCreate, db: Session = Depends(get_db)):
     db_etudiant = crud.update_etudiant(db, etudiant_id=etudiant_id, etudiant=etudiant)
     if db_etudiant is None:
@@ -67,17 +67,5 @@ def supprimer_etudiant(etudiant_id: int, db: Session = Depends(get_db)):
     crud.delete_etudiant(db, etudiant_id=etudiant_id)
     return {"message": "Étudiant supprimé avec succès"}
 
-# ====================
-# PROFILS
-# ====================
 
-@router.get("/profils/{etudiant_id}", response_model=schemas.ProfilOut)
-def lire_profil(etudiant_id: int, db: Session = Depends(get_db)):
-    db_profil = crud.get_profil(db, etudiant_id=etudiant_id)
-    if db_profil is None:
-        raise HTTPException(status_code=404, detail="Profil non trouvé")
-    return db_profil
-
-@router.post("/profils/", response_model=schemas.ProfilOut)
-def creer_profil(profil: schemas.ProfilCreate, db: Session = Depends(get_db)):
-    return crud.create_profil(db=db, profil=profil)
+# (La section Profils a été déplacée dans app/routers/profils.py)

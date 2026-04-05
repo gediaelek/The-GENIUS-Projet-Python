@@ -1,3 +1,6 @@
+from typing import List, Optional
+from pydantic import BaseModel, ConfigDict, EmailStr
+
 # ====================
 # Schémas Inscription (Many-to-Many avec Note)
 # ====================
@@ -12,7 +15,7 @@ class InscriptionCreate(InscriptionBase):
 class InscriptionUpdate(BaseModel):
     note: float
 
-class InscriptionOut(InscriptionBase):
+class InscriptionResponse(InscriptionBase):
     model_config = ConfigDict(from_attributes=True)
 
 # ====================
@@ -26,7 +29,7 @@ class CoursBase(BaseModel):
 class CoursCreate(CoursBase):
     pass
 
-class CoursOut(CoursBase):
+class CoursResponse(CoursBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
 
@@ -42,7 +45,7 @@ class ProfilBase(BaseModel):
 class ProfilCreate(ProfilBase):
     etudiant_id: int
 
-class ProfilOut(ProfilBase):
+class ProfilResponse(ProfilBase):
     id: int
     etudiant_id: int
     model_config = ConfigDict(from_attributes=True)
@@ -59,7 +62,7 @@ class EvaluationBase(BaseModel):
 class EvaluationCreate(EvaluationBase):
     pass
 
-class EvaluationOut(EvaluationBase):
+class EvaluationResponse(EvaluationBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
 
@@ -74,18 +77,18 @@ class EtudiantBase(BaseModel):
 class EtudiantCreate(EtudiantBase):
     pass
 
-class EtudiantOut(EtudiantBase):
+class EtudiantResponse(EtudiantBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
 
 # ====================
 # Schémas Imbriqués (pour GET by ID)
 # ====================
-class EtudiantWithDetails(EtudiantOut):
-    profil: Optional[ProfilOut] = None
-    inscriptions: List[InscriptionOut] = []
+class EtudiantWithDetails(EtudiantResponse):
+    profil: Optional[ProfilResponse] = None
+    inscriptions: List[InscriptionResponse] = []
     model_config = ConfigDict(from_attributes=True)
 
-class CoursWithDetails(CoursOut):
-    evaluations: List[EvaluationOut] = []
+class CoursWithDetails(CoursResponse):
+    evaluations: List[EvaluationResponse] = []
     model_config = ConfigDict(from_attributes=True)
