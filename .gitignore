@@ -1,0 +1,18 @@
+# Environnement virtuel Python
+venv/
+.venv/
+
+# Fichiers compilés Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Base de données SQLite (locale)
+*.db
+
+# Variables d'environnement
+.env
+
+# IDE
+.vscode/
+.idea/
