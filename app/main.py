@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from .database import engine
 from . import models
-from .routers import etudiants, cours, profils
+from .routers import etudiants, cours, profils, evaluations
 
 # Crée toutes les tables si elles n'existent pas encore (utile en dev)
 models.Base.metadata.create_all(bind=engine)
@@ -22,4 +22,5 @@ app = FastAPI(
 # =====================
 app.include_router(etudiants.router, prefix="/etudiants", tags=["Étudiants"])
 app.include_router(profils.router, prefix="/profils", tags=["Profils"])
-app.include_router(cours.router, tags=["Cours, Inscriptions & Évaluations"])
+app.include_router(cours.router, tags=["Cours & Inscriptions"])
+app.include_router(evaluations.router)

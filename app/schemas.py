@@ -54,8 +54,8 @@ class ProfilResponse(ProfilBase):
 # Schémas Evaluation (One-to-Many)
 # ====================
 class EvaluationBase(BaseModel):
-    titre: str
-    type: str  # TP, Exam, Quiz
+    type_eval: str  # TP, Exam, Quiz
+    description: Optional[str] = None
     note_max: float = 100.0
     cours_id: int
 

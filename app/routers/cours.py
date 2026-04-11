@@ -66,11 +66,24 @@ def lire_etudiants_du_cours(cours_id: int, db: Session = Depends(get_db)):
 
 @router.post("/inscriptions/", response_model=schemas.InscriptionResponse)
 def inscrire_etudiant(inscription: schemas.InscriptionCreate, db: Session = Depends(get_db)):
+    # Vérifier l'existence de l'étudiant
+    if not crud.get_etudiant(db, etudiant_id=inscription.etudiant_id):
+        raise HTTPException(status_code=404, detail="Étudiant non trouvé")
+    # Vérifier l'existence du cours
+    if not crud.get_cours(db, cours_id=inscription.cours_id):
+        raise HTTPException(status_code=404, detail="Cours non trouvé")
     return crud.inscrire_etudiant(db=db, inscription=inscription)
 
 @router.put("/inscriptions/{etudiant_id}/{cours_id}", response_model=schemas.InscriptionResponse)
 def mettre_a_jour_note(etudiant_id: int, cours_id: int, note_update: schemas.InscriptionUpdate, db: Session = Depends(get_db)):
     return crud.modifier_note(db=db, etudiant_id=etudiant_id, cours_id=cours_id, note=note_update.note)
+
+@router.delete("/inscriptions/{etudiant_id}/{cours_id}")
+def desinscrire_etudiant(etudiant_id: int, cours_id: int, db: Session = Depends(get_db)):
+    db_ins = crud.delete_inscription(db, etudiant_id=etudiant_id, cours_id=cours_id)
+    if not db_ins:
+        raise HTTPException(status_code=404, detail="Inscription non trouvée")
+    return {"message": "Désinscription réussie"}
 
 # ====================
 # ÉVALUATIONS
@@ -78,8 +91,7 @@ def mettre_a_jour_note(etudiant_id: int, cours_id: int, note_update: schemas.Ins
 
 @router.get("/{cours_id}/evaluations", response_model=List[schemas.EvaluationResponse])
 def lire_evaluations_du_cours(cours_id: int, db: Session = Depends(get_db)):
+    db_cours = crud.get_cours(db, cours_id=cours_id)
+    if not db_cours:
+        raise HTTPException(status_code=404, detail="Cours non trouvé")
     return crud.get_evaluations_par_cours(db, cours_id=cours_id)
-
-@router.post("/evaluations/", response_model=schemas.EvaluationResponse)
-def creer_evaluation(evaluation: schemas.EvaluationCreate, db: Session = Depends(get_db)):
-    return crud.create_evaluation(db=db, evaluation=evaluation)

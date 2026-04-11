@@ -106,6 +106,16 @@ def modifier_note(db: Session, etudiant_id: int, cours_id: int, note: float):
     db.refresh(db_ins)
     return db_ins
 
+def delete_inscription(db: Session, etudiant_id: int, cours_id: int):
+    db_ins = db.query(models.Inscription).filter(
+        models.Inscription.etudiant_id == etudiant_id,
+        models.Inscription.cours_id == cours_id
+    ).first()
+    if db_ins:
+        db.delete(db_ins)
+        db.commit()
+    return db_ins
+
 # ====================
 # ÉVALUATIONS
 # ====================
@@ -118,3 +128,10 @@ def create_evaluation(db: Session, evaluation: schemas.EvaluationCreate):
 
 def get_evaluations_par_cours(db: Session, cours_id: int):
     return db.query(models.Evaluation).filter(models.Evaluation.cours_id == cours_id).all()
+
+def delete_evaluation(db: Session, evaluation_id: int):
+    db_eval = db.query(models.Evaluation).filter(models.Evaluation.id == evaluation_id).first()
+    if db_eval:
+        db.delete(db_eval)
+        db.commit()
+    return db_eval
